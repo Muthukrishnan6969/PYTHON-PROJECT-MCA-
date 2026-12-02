@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Question Bank — Blueprint Repair Studio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Question Bank</h1>
+    <p class="subtitle">Manage assessment questions with topic, difficulty, and whole-number marks.</p>
+  </div>
+</div>
+
+<div class="two-col-layout">
+  <section class="card form-card" aria-labelledby="question-form-heading">
+    <h2 id="question-form-heading">
+      {% if edit_question %}Edit Question #{{ edit_question.id }}{% else %}Add New Question{% endif %}
+    </h2>
+
+    <form action="{{ url_for('save_question') }}" method="POST" class="stack-form" id="question-form">
+      <input type="hidden" name="question_id" value="{{ edit_question.id if edit_question else '' }}">
+
+      <div class="field">
+        <label for="q-text">Question Text <span aria-hidden="true">*</span></label>
+        <textarea
+          id="q-text"
+          name="text"
+          rows="4"
+          required
+          data-error="q-text-error"
+        >{{ edit_question.text if edit_question else '' }}</textarea>
+        <div id="q-text-error" class="error-msg">
+          <span role="img" aria-label="Error">!</span> Please enter the question text.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="q-topic">Topic <span aria-hidden="true">*</span></label>
+        <span id="q-topic-hint" class="hint">e.g. Databases, Networking</span>
+        <input
+          type="text"
+          id="q-topic"
+          name="topic"
+          list="topic-suggestions"
+          required
+          aria-describedby="q-topic-hint"
+          data-error="q-topic-error"
+          value="{{ edit_question.topic if edit_question else '' }}"
+        >
+        <datalist id="topic-suggestions">
+          {% for t in topics %}
+            <option value="{{ t }}">
+          {% endfor %}
+        </datalist>
+        <div id="q-topic-error" class="error-msg">
+          <span role="img" aria-label="Error">!</span> Please enter a topic name.
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="q-difficulty">Difficulty <span aria-hidden="true">*</span></label>
+          <select id="q-difficulty" name="difficulty" required data-error="q-diff-error">
+            {% for d in difficulties %}
+              <option value="{{ d }}" {% if edit_question and edit_question.difficulty == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+          <div id="q-diff-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Choose Easy, Medium, or Hard.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="q-marks">Marks <span aria-hidden="true">*</span></label>
+          <input
+            type="number"
+            id="q-marks"
+            name="marks"
+            min="1"
+            step="1"
+            required
+            data-error="q-marks-error"
+            value="{{ edit_question.marks if edit_question else 5 }}"
+          >
+          <div id="q-marks-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Enter a positive whole number.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {% if edit_question %}Save Changes{% else %}Add Question{% endif %}
+        </button>
+        {% if edit_question %}
+          <a href="{{ url_for('questions_page') }}" class="btn btn-secondary">Cancel Edit</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="card table-card" aria-labelledby="bank-list-heading">
+    <div class="card-header-row">
+      <h2 id="bank-list-heading">Available Questions ({{ questions|length }})</h2>
+
+      <search>
+        <form action="{{ url_for('questions_page') }}" method="GET" class="filter-bar">
+          <div class="filter-item">
+            <label for="filter-topic">Topic</label>
+            <select id="filter-topic" name="topic">
+              <option value="">All topics</option>
+              {% for t in topics %}
+                <option value="{{ t }}" {% if topic_filter == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="filter-difficulty">Difficulty</label>
+            <select id="filter-difficulty" name="difficulty">
+              <option value="">All difficulties</option>
+              {% for d in difficulties %}
+                <option value="{{ d }}" {% if diff_filter == d %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-secondary">Apply Filter</button>
+            {% if topic_filter or diff_filter %}
+              <a href="{{ url_for('questions_page') }}" class="btn btn-ghost">Reset</a>
+            {% endif %}
+          </div>
+        </form>
+      </search>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="questions-table-caption" class="table-wrapper">
+      <table class="data-table questions-table">
+        <caption id="questions-table-caption" class="visually-hidden">Question bank items</caption>
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>Topic</th>
+            <th>Difficulty</th>
+            <th>Marks</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in questions %}
+            <tr>
+              <th>{{ q.text }}</th>
+              <td><span class="pill">{{ q.topic }}</span></td>
+              <td><span class="pill pill-{{ q.difficulty|lower }}">{{ q.difficulty }}</span></td>
+              <td class="num-cell">{{ q.marks }}</td>
+              <td>
+                <a href="{{ url_for('questions_page', edit=q.id, topic=topic_filter, difficulty=diff_filter) }}" class="btn btn-small btn-secondary">
+                  Edit
+                </a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" class="empty-cell">No questions match the current filter.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

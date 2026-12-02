@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Blueprint Repair Studio{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner" id="header-inner">
+      <a class="site-logo" href="{{ url_for('index') }}">
+        <span class="logo-mark" aria-hidden="true">BR</span>
+        <span>Blueprint Repair Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li>
+            <a href="{{ url_for('questions_page') }}" {% if active_page == 'questions' %}aria-current="page"{% endif %}>
+              Question Bank
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('blueprints_page') }}" {% if active_page == 'blueprints' %}aria-current="page"{% endif %}>
+              Blueprint Editor
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('paper_builder') }}" {% if active_page == 'papers' %}aria-current="page"{% endif %}>
+              Paper Builder
+            </a>
+          </li>
+          <li>
+            {% if default_paper_id %}
+              <a href="{{ url_for('paper_results', paper_id=default_paper_id) }}" {% if active_page == 'results' %}aria-current="page"{% endif %}>
+                Results &amp; Swaps
+              </a>
+            {% else %}
+              <a href="{{ url_for('results_shortcut') }}" {% if active_page == 'results' %}aria-current="page"{% endif %}>
+                Results &amp; Swaps
+              </a>
+            {% endif %}
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status" aria-live="polite">
+          {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}">
+              <span class="flash-tag">{{ category | capitalize }}</span>
+              <span>{{ msg }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

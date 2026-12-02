@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Question Paper Blueprint Checker{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='phase4.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('question_bank') }}">Question Paper Blueprint Checker</a>
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('question_bank') }}" {% if active_page == 'questions' %}aria-current="page"{% endif %}>
+              1. Question Bank
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('paper_builder') }}" {% if active_page == 'paper' %}aria-current="page"{% endif %}>
+              2. Paper Builder
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('blueprint_report') }}" {% if active_page == 'report' %}aria-current="page"{% endif %}>
+              3. Blueprint Report
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts" role="status" aria-live="polite">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

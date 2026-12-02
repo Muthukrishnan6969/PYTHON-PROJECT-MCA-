@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Paper Builder — Assessment Blueprint{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Paper Builder</h1>
+    <p class="page-subtitle">Select questions from the bank to assemble the proposed paper.</p>
+  </div>
+  <a href="{{ url_for('check') }}" class="btn btn-primary">Run Blueprint Audit</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Question Bank</h2>
+        <p class="card-description">Available items to include</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Topic</th>
+            <th>Difficulty</th>
+            <th>Marks</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in bank_questions %}
+            <tr>
+              <td class="mono"><strong>{{ q.id }}</strong></td>
+              <td><span class="badge badge-outline">{{ q.topic }}</span></td>
+              <td><span class="badge">{{ q.difficulty }}</span></td>
+              <td class="num">{{ q.marks }}</td>
+              <td style="text-align: right;">
+                <form action="{{ url_for('paper') }}" method="POST" style="display: inline;">
+                  <input type="hidden" name="action" value="add">
+                  <input type="hidden" name="qid" value="{{ q.id }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Proposed Paper</h2>
+        <p class="card-description">{{ total_marks }} of {{ blueprint.total }} target marks</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Topic</th>
+            <th>Difficulty</th>
+            <th>Marks</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in paper_questions %}
+            <tr>
+              <td class="mono"><strong>{{ q.id }}</strong></td>
+              <td><span class="badge badge-outline">{{ q.topic }}</span></td>
+              <td><span class="badge">{{ q.difficulty }}</span></td>
+              <td class="num">{{ q.marks }}</td>
+              <td style="text-align: right;">
+                <form action="{{ url_for('paper') }}" method="POST" style="display: inline;">
+                  <input type="hidden" name="action" value="remove">
+                  <input type="hidden" name="qid" value="{{ q.id }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" style="color: var(--muted-foreground);">No questions selected yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

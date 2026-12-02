@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Overview — Assessment Blueprint{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Examination Blueprint Workspace</h1>
+    <p class="page-subtitle">Verify proposed question papers against departmental mark, topic, and difficulty targets.</p>
+  </div>
+  <form action="{{ url_for('load_sample') }}" method="POST">
+    <button type="submit" class="btn btn-secondary">Reset Sample Data</button>
+  </form>
+</div>
+
+<div class="grid-3">
+  <section class="card">
+    <div class="card-content">
+      <p class="card-description">Question Bank</p>
+      <div class="stat-value">{{ question_count }}</div>
+      <p class="card-description" style="margin-bottom: 1rem;">Registered items available for assembly</p>
+      <a href="{{ url_for('questions') }}" class="btn btn-secondary btn-sm">Manage Questions</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-content">
+      <p class="card-description">Blueprint Target</p>
+      <div class="stat-value">{{ blueprint.total }} Marks</div>
+      <p class="card-description" style="margin-bottom: 1rem;">
+        Python {{ blueprint.topics.get('Python', 0) }} &middot; SQL {{ blueprint.topics.get('SQL', 0) }}
+      </p>
+      <a href="{{ url_for('blueprint') }}" class="btn btn-secondary btn-sm">Edit Blueprint</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-content">
+      <p class="card-description">Proposed Paper</p>
+      <div class="stat-value">{{ paper_marks }} / {{ blueprint.total }}</div>
+      <p class="card-description" style="margin-bottom: 1rem;">{{ paper_count }} questions currently selected</p>
+      <div class="btn-group">
+        <a href="{{ url_for('paper') }}" class="btn btn-secondary btn-sm">Assemble Paper</a>
+        <a href="{{ url_for('check') }}" class="btn btn-primary btn-sm">Run Audit</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

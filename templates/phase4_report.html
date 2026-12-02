@@ -1,0 +1,54 @@
+{% extends "phase4_base.html" %}
+{% block title %}Blueprint Report — Blueprint Checker{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="title-row">
+    <h1>3. Blueprint Report</h1>
+    <span class="badge {% if report.all_match %}badge-pass{% else %}badge-fail{% endif %}">
+      {% if report.all_match %}Paper Matches Blueprint{% else %}Blueprint Differences Found{% endif %}
+    </span>
+  </div>
+  <p class="muted">
+    Blueprint: <strong>{{ blueprint.name }}</strong> &middot;
+    Selected Questions: <strong>{{ paper.question_ids()|join(', ') }}</strong> &middot;
+    Overall Difficulty Rating: <strong>{{ overall_rating }}</strong>
+  </p>
+</div>
+
+<section class="card" aria-labelledby="report-table-heading">
+  <div class="card-top">
+    <h2 id="report-table-heading">Expected vs. Actual Comparison</h2>
+    <a href="{{ url_for('paper_builder') }}" class="btn btn-primary">&larr; Back to Paper Builder</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Requirement</th>
+          <th>Expected Marks</th>
+          <th>Actual Marks</th>
+          <th>Difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.rows %}
+          <tr class="{% if not row.is_match %}row-mismatch{% endif %}">
+            <td>{{ row.category }}</td>
+            <td><strong>{{ row.item }}</strong></td>
+            <td class="num">{{ '%g'|format(row.expected) }}</td>
+            <td class="num">{{ '%g'|format(row.actual) }}</td>
+            <td>
+              <span class="status {% if row.is_match %}status-match{% elif row.diff_value < 0 %}status-short{% else %}status-over{% endif %}">
+                {{ row.status }}
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Blueprint Editor — Blueprint Repair Studio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Blueprint Editor</h1>
+    <p class="subtitle">Define total marks, topic targets, and difficulty targets. Individual targets may be 0.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('blueprints_page', new='1') }}" class="btn btn-secondary">+ New Blueprint</a>
+  </div>
+</div>
+
+<div class="two-col-layout">
+  <aside class="card sidebar-card" aria-labelledby="saved-blueprints-heading">
+    <h2 id="saved-blueprints-heading">Saved Blueprints</h2>
+    <ul class="item-list">
+      {% for bp in blueprints %}
+        <li>
+          <a
+            href="{{ url_for('blueprints_page', blueprint_id=bp.id) }}"
+            class="list-link {% if not is_new and selected_bp and selected_bp.id == bp.id %}is-selected{% endif %}"
+          >
+            <span class="list-title">{{ bp.name }}</span>
+            <span class="pill">{{ bp.total_marks }} marks</span>
+          </a>
+        </li>
+      {% else %}
+        <li class="muted-text">No blueprints created yet.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="card form-card" aria-labelledby="blueprint-form-heading">
+    <h2 id="blueprint-form-heading">
+      {% if selected_bp and not is_new %}Edit Blueprint: {{ selected_bp.name }}{% else %}Create New Blueprint{% endif %}
+    </h2>
+
+    <form action="{{ url_for('save_blueprint') }}" method="POST" class="stack-form" id="blueprint-form">
+      <input type="hidden" name="blueprint_id" value="{{ selected_bp.id if selected_bp and not is_new else '' }}">
+
+      <div class="field-row">
+        <div class="field">
+          <label for="bp-name">Blueprint Name <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="bp-name"
+            name="name"
+            required
+            data-error="bp-name-error"
+            value="{{ selected_bp.name if selected_bp and not is_new else '' }}"
+          >
+          <div id="bp-name-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Blueprint name is required.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bp-total">Total Marks Target <span aria-hidden="true">*</span></label>
+          <input
+            type="number"
+            id="bp-total"
+            name="total_marks"
+            min="1"
+            step="1"
+            required
+            data-error="bp-total-error"
+            value="{{ selected_bp.total_marks if selected_bp and not is_new else 50 }}"
+          >
+          <div id="bp-total-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Enter a positive whole number.
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="target-fieldset">
+        <legend>Topic Targets (must sum to Total Marks)</legend>
+        <div id="topic-targets-container" class="target-grid">
+          {% for row in topic_rows %}
+            <div class="target-row topic-target-row">
+              <div class="field">
+                <label>Topic Name</label>
+                <input type="text" name="topic_name" value="{{ row.topic }}" required>
+              </div>
+              <div class="field">
+                <label>Target Marks</label>
+                <input type="number" name="topic_marks" class="topic-mark-input" min="0" step="1" value="{{ row.target }}" required>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="fieldset-footer">
+          <button type="button" class="btn btn-small btn-secondary" id="add-topic-row-btn">+ Add Topic Row</button>
+          <span class="sum-indicator" id="topic-sum-indicator">Topic sum: 0</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="target-fieldset">
+        <legend>Difficulty Targets (must sum to Total Marks)</legend>
+        <div class="field-row three-up">
+          {% for d in difficulties %}
+            <div class="field">
+              <label for="diff-{{ d }}">{{ d }}</label>
+              <input
+                type="number"
+                id="diff-{{ d }}"
+                name="diff_{{ d }}"
+                class="diff-mark-input"
+                min="0"
+                step="1"
+                required
+                value="{{ selected_bp.difficulty_targets.get(d, 0) if selected_bp and not is_new else 0 }}"
+              >
+            </div>
+          {% endfor %}
+        </div>
+        <div class="fieldset-footer">
+          <span class="sum-indicator" id="diff-sum-indicator">Difficulty sum: 0</span>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Blueprint</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

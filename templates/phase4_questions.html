@@ -1,0 +1,81 @@
+{% extends "phase4_base.html" %}
+{% block title %}Question Bank — Blueprint Checker{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>1. Question Bank</h1>
+  <p class="muted">Register questions using Phase 3 validation (unique ID, letters/spaces topic, positive numeric marks).</p>
+</div>
+
+<div class="grid-two">
+  <section class="card" aria-labelledby="add-q-heading">
+    <h2 id="add-q-heading">Add Question</h2>
+    <form action="{{ url_for('question_bank') }}" method="POST" class="stack-form">
+      <div class="field">
+        <label for="qid">Question ID</label>
+        <input type="text" id="qid" name="qid" value="{{ form_data.get('qid', suggested_id) }}" required>
+      </div>
+
+      <div class="field">
+        <label for="text">Question Text</label>
+        <textarea id="text" name="text" rows="3" required>{{ form_data.get('text', '') }}</textarea>
+      </div>
+
+      <div class="field">
+        <label for="topic">Topic (letters and spaces only)</label>
+        <input type="text" id="topic" name="topic" value="{{ form_data.get('topic', '') }}" placeholder="e.g. Databases" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" name="difficulty" required>
+            {% for d in difficulties %}
+              <option value="{{ d }}" {% if form_data.get('difficulty') == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="marks">Marks (positive, decimals allowed)</label>
+          <input type="text" id="marks" name="marks" value="{{ form_data.get('marks', '5') }}" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Register Question</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="bank-heading">
+    <div class="card-top">
+      <h2 id="bank-heading">Registered Questions ({{ questions|length }})</h2>
+      <a href="{{ url_for('paper_builder') }}" class="btn btn-secondary">Go to Paper Builder &rarr;</a>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Question</th>
+            <th>Topic</th>
+            <th>Difficulty</th>
+            <th>Marks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in questions %}
+            <tr>
+              <td><strong>{{ q.id }}</strong></td>
+              <td>{{ q.text }}</td>
+              <td><span class="pill">{{ q.topic }}</span></td>
+              <td><span class="pill pill-{{ q.difficulty|lower }}">{{ q.difficulty }}</span></td>
+              <td class="num">{{ '%g'|format(q.marks) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

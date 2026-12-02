@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Results &amp; What-If Swaps — Blueprint Repair Studio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="title-with-badge">
+      <h1>{{ paper.name }}</h1>
+      <span
+        class="status-badge {% if evaluation.meets_blueprint %}status-pass{% else %}status-fail{% endif %}"
+        id="overall-status-badge"
+      >
+        {{ evaluation.overall_status }}
+      </span>
+    </div>
+    <p class="subtitle">
+      Blueprint: <strong>{{ blueprint.name }}</strong> ({{ blueprint.total_marks }} marks) &middot;
+      Gap Score: <strong>{{ evaluation.gap_score }}</strong>
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('paper_builder', paper_id=paper.id) }}" class="btn btn-secondary">&larr; Return to Builder</a>
+  </div>
+</div>
+
+<div class="results-grid">
+  <section class="card" aria-labelledby="comparison-heading">
+    <div class="card-header-row">
+      <h2 id="comparison-heading">Blueprint Comparison</h2>
+      <div id="preview-banner" class="preview-banner" hidden>
+        <span>Previewing Swap <strong id="preview-swap-label"></strong> (saved paper unchanged)</span>
+        <button type="button" class="btn btn-small btn-secondary" id="clear-preview-btn">Clear Preview</button>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="comparison-table-caption" class="table-wrapper">
+      <table class="data-table comparison-table" id="comparison-table">
+        <caption id="comparison-table-caption" class="visually-hidden">Expected vs current and after-swap marks</caption>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Requirement</th>
+            <th>Expected</th>
+            <th>Current</th>
+            <th>Status</th>
+            <th class="preview-col" hidden>After Swap</th>
+            <th class="preview-col" hidden>After Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in evaluation.all_rows %}
+            <tr data-row-key="{{ row.key }}" class="{% if not row.is_match %}row-mismatch{% endif %}">
+              <td><span class="muted-small">{{ row.category }}</span></td>
+              <th>{{ row.label }}</th>
+              <td class="num-cell">{{ row.expected }}</td>
+              <td class="num-cell">{{ row.actual }}</td>
+              <td>
+                <span class="row-status {% if row.is_match %}status-match{% elif row.diff < 0 %}status-short{% else %}status-over{% endif %}">
+                  {{ row.status }}
+                </span>
+              </td>
+              <td class="num-cell preview-col preview-after-val" hidden>—</td>
+              <td class="preview-col preview-after-status" hidden>—</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card swaps-panel" aria-labelledby="swaps-heading">
+    <h2 id="swaps-heading">What-If Question Swaps</h2>
+
+    {% if evaluation.meets_blueprint %}
+      <div class="empty-state success-state">
+        <h3>All Blueprint Requirements Met</h3>
+        <p>This paper matches the total, every topic target, and every difficulty target. No swaps are needed.</p>
+      </div>
+    {% elif not evaluation.total_matches %}
+      <div class="empty-state warn-state">
+        <h3>Total Marks Mismatch</h3>
+        <p>
+          Equal-mark swaps preserve the total marks. Adjust the paper total to match
+          <strong>{{ blueprint.total_marks }} marks</strong> in the Paper Builder first.
+        </p>
+        <a href="{{ url_for('paper_builder', paper_id=paper.id) }}" class="btn btn-primary">Return to Builder</a>
+      </div>
+    {% elif not swaps %}
+      <div class="empty-state warn-state">
+        <h3>No improving single-question swap found</h3>
+        <p>None of the unused equal-mark questions in the bank reduce the total topic and difficulty gap.</p>
+        <a href="{{ url_for('paper_builder', paper_id=paper.id) }}" class="btn btn-primary">Return to Builder</a>
+      </div>
+    {% else %}
+      <p class="subtitle">
+        Ranked by reduction in total topic &amp; difficulty gaps. Previewing leaves your saved paper intact.
+      </p>
+
+      <div class="swap-cards">
+        {% for swap in swaps %}
+          <article class="swap-card" data-swap-index="{{ loop.index0 }}">
+            <div class="swap-card-header">
+              <div class="swap-rank-group">
+                <span class="rank-pill">Option {{ loop.index }}</span>
+                <span class="swap-outcome-badge {% if swap.fixes_all %}outcome-full{% else %}outcome-partial{% endif %}">
+                  {{ swap.label }}
+                </span>
+              </div>
+              <span class="improvement-pill">
+                Gap {{ swap.current_gap }} &rarr; {{ swap.after_gap }} (-{{ swap.improvement }})
+              </span>
+            </div>
+
+            <div class="swap-pair">
+              <div class="swap-question outgoing-q">
+                <span class="q-direction">Remove (Outgoing)</span>
+                <p class="q-text">{{ swap.outgoing.text }}</p>
+                <div class="q-meta">
+                  <span class="pill">{{ swap.outgoing.topic }}</span>
+                  <span class="pill pill-{{ swap.outgoing.difficulty|lower }}">{{ swap.outgoing.difficulty }}</span>
+                  <span class="pill">{{ swap.outgoing.marks }} marks</span>
+                </div>
+              </div>
+
+              <div class="swap-arrow" aria-hidden="true">&rarr;</div>
+
+              <div class="swap-question incoming-q">
+                <span class="q-direction">Insert (Replacement)</span>
+                <p class="q-text">{{ swap.replacement.text }}</p>
+                <div class="q-meta">
+                  <span class="pill">{{ swap.replacement.topic }}</span>
+                  <span class="pill pill-{{ swap.replacement.difficulty|lower }}">{{ swap.replacement.difficulty }}</span>
+                  <span class="pill">{{ swap.replacement.marks }} marks</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="affected-preview">
+              <h4>Affected Requirements (Expected / Current / After Swap)</h4>
+              <div class="affected-table-wrap">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Requirement</th>
+                      <th>Expected</th>
+                      <th>Current</th>
+                      <th>After Swap</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for aff in swap.affected_rows %}
+                      <tr class="{% if aff.worsened %}row-worsened{% endif %}">
+                        <th>
+                          {{ aff.label }}
+                          {% if aff.worsened %}
+                            <span class="worsened-badge">Gets worse</span>
+                          {% endif %}
+                        </th>
+                        <td>{{ aff.expected }}</td>
+                        <td>{{ aff.current }} ({{ aff.current_status }})</td>
+                        <td><strong>{{ aff.after }} ({{ aff.after_status }})</strong></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="swap-card-actions">
+              <button
+                type="button"
+                class="btn btn-secondary preview-swap-btn"
+                data-swap-index="{{ loop.index0 }}"
+              >
+                Preview Swap
+              </button>
+
+              <form action="{{ url_for('apply_swap', paper_id=paper.id) }}" method="POST" class="inline-form">
+                <input type="hidden" name="outgoing_id" value="{{ swap.outgoing.id }}">
+                <input type="hidden" name="replacement_id" value="{{ swap.replacement.id }}">
+                <button type="submit" class="btn btn-primary apply-swap-btn">Apply Swap</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<script id="swap-previews-data" type="application/json">{{ swap_previews | tojson }}</script>
+{% endblock %}

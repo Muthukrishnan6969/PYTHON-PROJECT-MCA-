@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Question Bank — Assessment Blueprint{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Question Bank</h1>
+    <p class="page-subtitle">Register assessment items with unique IDs, topics, difficulty levels, and whole-number marks.</p>
+  </div>
+</div>
+
+<div class="grid-split">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Register Question</h2>
+        <p class="card-description">All fields are validated before adding to the bank.</p>
+      </div>
+    </div>
+    <div class="card-content">
+      <form action="{{ url_for('questions') }}" method="POST">
+        <div class="field">
+          <label for="qid">Question ID</label>
+          <input type="text" id="qid" name="qid" placeholder="Q9" required>
+        </div>
+        <div class="field">
+          <label for="text">Question Text</label>
+          <textarea id="text" name="text" rows="3" placeholder="Enter prompt text..." required></textarea>
+        </div>
+        <div class="field">
+          <label for="topic">Topic</label>
+          <input type="text" id="topic" name="topic" placeholder="Python or SQL" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty" name="difficulty">
+              {% for d in difficulties %}
+                <option value="{{ d }}">{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="marks">Marks</label>
+            <input type="number" id="marks" name="marks" min="1" value="5" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Add Question</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Registered Items ({{ questions|length }})</h2>
+        <p class="card-description">Current question repository</p>
+      </div>
+      <a href="{{ url_for('paper') }}" class="btn btn-secondary btn-sm">Open Paper Builder</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Prompt</th>
+            <th>Topic</th>
+            <th>Difficulty</th>
+            <th>Marks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in questions %}
+            <tr>
+              <td class="mono"><strong>{{ q.id }}</strong></td>
+              <td>{{ q.text }}</td>
+              <td><span class="badge badge-outline">{{ q.topic }}</span></td>
+              <td><span class="badge">{{ q.difficulty }}</span></td>
+              <td class="num">{{ q.marks }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

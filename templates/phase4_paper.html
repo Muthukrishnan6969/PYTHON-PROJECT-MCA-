@@ -1,0 +1,72 @@
+{% extends "phase4_base.html" %}
+{% block title %}Paper Builder — Blueprint Checker{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>2. Paper Builder</h1>
+  <p class="muted">Select registered questions to assemble the proposed paper for <strong>{{ blueprint.name }}</strong> ({{ '%g'|format(blueprint.total_marks) }} marks target).</p>
+</div>
+
+<div class="grid-two">
+  <section class="card" aria-labelledby="select-heading">
+    <h2 id="select-heading">Select Questions</h2>
+    <form action="{{ url_for('paper_builder') }}" method="POST">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>ID</th>
+              <th>Question</th>
+              <th>Topic</th>
+              <th>Difficulty</th>
+              <th>Marks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for q in questions %}
+              <tr class="{% if q.id in selected_ids %}row-active{% endif %}">
+                <td>
+                  <input
+                    type="checkbox"
+                    id="pick-{{ q.id }}"
+                    name="question_ids"
+                    value="{{ q.id }}"
+                    {% if q.id in selected_ids %}checked{% endif %}
+                  >
+                </td>
+                <td><label for="pick-{{ q.id }}"><strong>{{ q.id }}</strong></label></td>
+                <td>{{ q.text }}</td>
+                <td><span class="pill">{{ q.topic }}</span></td>
+                <td><span class="pill pill-{{ q.difficulty|lower }}">{{ q.difficulty }}</span></td>
+                <td class="num">{{ '%g'|format(q.marks) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Save Proposed Paper</button>
+        <a href="{{ url_for('blueprint_report') }}" class="btn btn-accent">View Blueprint Report &rarr;</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">Current Proposed Paper</h2>
+    <p class="total-box">
+      Total Marks: <strong>{{ '%g'|format(total_marks) }}</strong> / {{ '%g'|format(blueprint.total_marks) }}
+    </p>
+    <ul class="selected-list">
+      {% for q in selected_questions %}
+        <li>
+          <strong>{{ q.id }}</strong> — {{ q.topic }} ({{ q.difficulty }}, {{ '%g'|format(q.marks) }}m)
+        </li>
+      {% else %}
+        <li class="muted">No questions selected.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

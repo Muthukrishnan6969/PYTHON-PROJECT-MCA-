@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Audit Report — Assessment Blueprint{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Blueprint Audit Report</h1>
+    <p class="page-subtitle">
+      Paper selection: <span class="mono">{{ paper.questions|map(attribute='id')|join(', ') }}</span>
+    </p>
+  </div>
+  <div class="btn-group">
+    <span class="badge-big {% if result.passed %}badge-pass{% else %}badge-fail{% endif %}">
+      {{ result.status_label }}
+    </span>
+    <a href="{{ url_for('paper') }}" class="btn btn-secondary">Edit Paper</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Distribution Comparison</h2>
+      <p class="card-description">Expected blueprint targets vs. actual paper totals</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Requirement</th>
+          <th>Expected</th>
+          <th>Actual</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in result.rows %}
+          <tr>
+            <td style="color: var(--muted-foreground);">{{ row.category }}</td>
+            <td><strong>{{ row.item }}</strong></td>
+            <td class="num">{{ row.expected }}</td>
+            <td class="num">{{ row.actual }}</td>
+            <td class="{% if row.status == 'Match' %}status-match{% else %}status-mismatch{% endif %}">
+              {{ row.status }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if result.mismatches %}
+    <div class="card-content" style="border-top: 1px solid var(--border); background: var(--destructive-bg);">
+      <strong style="color: var(--destructive-text);">Discrepancies</strong>
+      <ul class="mismatch-list">
+        {% for m in result.mismatches %}
+          <li>{{ m }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

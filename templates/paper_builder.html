@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Paper Builder — Blueprint Repair Studio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Paper Builder</h1>
+    <p class="subtitle">Create or reopen a named paper, select unique questions, and save your draft before checking the blueprint.</p>
+  </div>
+</div>
+
+<div class="two-col-layout">
+  <aside class="card sidebar-card" aria-labelledby="saved-papers-heading">
+    <h2 id="saved-papers-heading">Saved Papers</h2>
+    <ul class="item-list">
+      {% for p in papers %}
+        <li>
+          <a
+            href="{{ url_for('paper_builder', paper_id=p.id) }}"
+            class="list-link {% if current_paper and current_paper.id == p.id %}is-selected{% endif %}"
+          >
+            <span class="list-title">{{ p.name }}</span>
+            <span class="muted-small">{{ p.blueprint_name }} ({{ p.total_marks }}m)</span>
+          </a>
+        </li>
+      {% else %}
+        <li class="muted-text">No papers yet. Create one below.</li>
+      {% endfor %}
+    </ul>
+
+    <hr class="divider">
+
+    <h3>New Paper</h3>
+    <form action="{{ url_for('create_paper') }}" method="POST" class="stack-form">
+      <div class="field">
+        <label for="new-paper-name">Paper Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="new-paper-name" name="name" required placeholder="e.g. CS301 Midterm Draft B">
+      </div>
+      <div class="field">
+        <label for="new-paper-bp">Blueprint <span aria-hidden="true">*</span></label>
+        <select id="new-paper-bp" name="blueprint_id" required>
+          {% for bp in blueprints %}
+            <option value="{{ bp.id }}">{{ bp.name }} ({{ bp.total_marks }} marks)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary">Create Paper</button>
+    </form>
+  </aside>
+
+  <section class="card" aria-labelledby="builder-heading">
+    {% if current_paper %}
+      <form
+        action="{{ url_for('save_paper', paper_id=current_paper.id) }}"
+        method="POST"
+        id="paper-builder-form"
+        data-target-marks="{{ selected_blueprint.total_marks if selected_blueprint else 0 }}"
+      >
+        <div class="builder-topbar">
+          <div>
+            <h2 id="builder-heading">{{ current_paper.name }}</h2>
+            <p class="muted-small">Last saved: {{ current_paper.updated_at }}</p>
+          </div>
+          <div class="running-total-box" id="running-total-box" aria-live="polite">
+            <span class="total-label">Running Marks Total</span>
+            <strong class="total-value">
+              <span id="running-total-value">{{ running_total }}</span>
+              / {{ selected_blueprint.total_marks if selected_blueprint else 0 }}
+            </strong>
+            <span class="dirty-badge" id="unsaved-badge" hidden>Unsaved changes</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="paper-name">Paper Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="paper-name" name="name" value="{{ current_paper.name }}" required>
+          </div>
+          <div class="field">
+            <label for="paper-blueprint">Linked Blueprint <span aria-hidden="true">*</span></label>
+            <select id="paper-blueprint" name="blueprint_id" required>
+              {% for bp in blueprints %}
+                <option value="{{ bp.id }}" data-total="{{ bp.total_marks }}" {% if bp.id == current_paper.blueprint_id %}selected{% endif %}>
+                  {{ bp.name }} ({{ bp.total_marks }} marks)
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="builder-actions-bar">
+          <button type="submit" name="action" value="save" class="btn btn-primary" id="save-draft-btn">
+            Save Draft
+          </button>
+          <a
+            href="{{ url_for('paper_results', paper_id=current_paper.id) }}"
+            class="btn btn-accent"
+            id="open-blueprint-check-link"
+          >
+            Open Blueprint Check &rarr;
+          </a>
+          <button
+            type="submit"
+            name="action"
+            value="save_and_check"
+            class="btn btn-secondary"
+            id="save-and-check-btn"
+            hidden
+          >
+            Save Draft &amp; Open Blueprint Check &rarr;
+          </button>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="builder-table-caption" class="table-wrapper">
+          <table class="data-table builder-table">
+            <caption id="builder-table-caption" class="visually-hidden">Select questions for this paper</caption>
+            <thead>
+              <tr>
+                <th>Include</th>
+                <th>Question</th>
+                <th>Topic</th>
+                <th>Difficulty</th>
+                <th>Marks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for q in all_questions %}
+                <tr class="{% if q.id in selected_ids %}row-selected{% endif %}">
+                  <td>
+                    <input
+                      type="checkbox"
+                      id="q-check-{{ q.id }}"
+                      name="question_ids"
+                      value="{{ q.id }}"
+                      class="paper-q-checkbox"
+                      data-marks="{{ q.marks }}"
+                      {% if q.id in selected_ids %}checked{% endif %}
+                    >
+                    <label for="q-check-{{ q.id }}" class="visually-hidden">Select question {{ q.id }}</label>
+                  </td>
+                  <th>{{ q.text }}</th>
+                  <td><span class="pill">{{ q.topic }}</span></td>
+                  <td><span class="pill pill-{{ q.difficulty|lower }}">{{ q.difficulty }}</span></td>
+                  <td class="num-cell">{{ q.marks }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+    {% else %}
+      <p class="empty-cell">Create a paper using the form on the left to start building.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
